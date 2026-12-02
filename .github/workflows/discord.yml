@@ -9,7 +9,7 @@ jobs:
   notify:
     runs-on: ubuntu-latest
     steps:
-      - name: Post git-style summary to Discord
+      - name: Post push summary to Discord
         env:
           WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK }}
           MAX_COMMITS: 10
@@ -21,43 +21,31 @@ jobs:
 
           ev="$GITHUB_EVENT_PATH"
           ref=$(jq -r '.ref' "$ev")
-          old=$(jq -r '.before[0:7]' "$ev")
-          new=$(jq -r '.after[0:7]' "$ev")
-          repo=$(jq -r '.repository.name' "$ev")
-          pusher=$(jq -r '.pusher.name' "$ev")
-
           name=${ref#refs/heads/}
           name=${name#refs/tags/}
           kind=branch
           [[ "$ref" == refs/tags/* ]] && kind=tag
 
-          # Newest first, like git log. Backticks would close the code block.
-          commits=$(jq -r --argjson n "$MAX_COMMITS" '
-            (.commits | reverse) as $c
-            | ($c[:$n][] | "\(.id[0:7]) \(.message | split("\n")[0] | .[0:110])"),
-              (if ($c | length) > $n then "... and \(($c | length) - $n) more" else empty end)
-          ' "$ev" | tr '`' "'")
-
+          message=""
           if [ "$(jq -r '.deleted' "$ev")" = true ]; then
-            line=" - [deleted]         $name"
-            commits=""
+            message="\`$name\`: $kind deleted"
           elif [ "$(jq -r '.created' "$ev")" = true ]; then
-            if [ "$kind" = tag ]; then
-              line=" * [new tag]         $name"
-              commits=""
-            else
-              line=" * [new branch]      $name"
-            fi
-          elif [ "$(jq -r '.forced' "$ev")" = true ]; then
-            line=" + $old...$new $name (forced update)"
-          else
-            line="   $old..$new  $name"
+            message="\`$name\`: $kind created"
           fi
 
-          body="$line"
-          [ -n "$commits" ] && body+=$'\n'"$commits"
+          if [ "$kind" = branch ] && [ "$(jq -r '.deleted' "$ev")" != true ]; then
+            commits=$(jq -r --argjson n "$MAX_COMMITS" '
+              (.commits | reverse) as $c
+              | ($c[:$n][] | "`\(.id[0:7])`: \(.message | split("\n")[0] | .[0:150])"),
+                (if ($c | length) > $n then "... and \(($c | length) - $n) more" else empty end)
+            ' "$ev")
+            if [ -n "$commits" ]; then
+              [ -n "$message" ] && message+=$'\n'
+              message+="$commits"
+            fi
+          fi
 
-          message="**$repo** pushed by $pusher"$'\n```\n'"$body"$'\n```'
+          [ -z "$message" ] && exit 0
           message=${message:0:1990}
 
           jq -n --arg content "$message" '{content: $content}' \
