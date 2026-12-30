@@ -2,13 +2,13 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 using UnityEngine;
 using KSP.IO;
 using KSP.UI.Screens;
 using Caviation;
-using BDArmory.Damage;
 
 namespace Cavitation
 {
@@ -20,7 +20,13 @@ namespace Cavitation
         [KSPField] public float damageThreshold; 
         [KSPField] public float floodRate;
 
-        HitpointTracker hitpointModule;
+        // BDArmory is optional, so its HitpointTracker is found by name and read through reflection.
+        // Never reference BDArmory types directly here, it stops the whole plugin loading without BDArmory.
+        const string hitpointModuleName = "HitpointTracker";
+        PartModule hitpointModule;
+        FieldInfo hitpointsField;
+        Func<float> getMaxHitpoints;
+
         PartResource ballastWater;
 
         float unitsPerSecond;
@@ -33,8 +39,29 @@ namespace Cavitation
                 GameEvents.onEditorVariantApplied.Add(OnEditorVariantApplied);
             }
 
-            hitpointModule = part.Modules.GetModule<HitpointTracker>();
+            FindHitpointModule();
             ballastWater = part.Resources.Get("KPBallastWater");
+        }
+
+        private void FindHitpointModule()
+        {
+            hitpointModule = null;
+            if (!part.Modules.Contains(hitpointModuleName)) return; // BDArmory not installed
+
+            PartModule module = part.Modules[hitpointModuleName];
+            Type type = module.GetType();
+            FieldInfo field = type.GetField("Hitpoints", BindingFlags.Public | BindingFlags.Instance);
+            MethodInfo method = type.GetMethod("GetMaxHitpoints", BindingFlags.Public | BindingFlags.Instance, null, Type.EmptyTypes, null);
+
+            if (field == null || field.FieldType != typeof(float) || method == null || method.ReturnType != typeof(float))
+            {
+                Debug.LogWarning("[Cavitation] BDArmory's HitpointTracker has changed, flooding from damage is disabled");
+                return;
+            }
+
+            hitpointsField = field;
+            getMaxHitpoints = (Func<float>)Delegate.CreateDelegate(typeof(Func<float>), module, method);
+            hitpointModule = module;
         }
 
         public override void OnUpdate()
@@ -51,8 +78,8 @@ namespace Cavitation
             if (!part.checkSplashed()) return;
             if (hitpointModule == null || ballastWater == null) return;
 
-            float hp = hitpointModule.Hitpoints;
-            float maxHp = hitpointModule.GetMaxHitpoints();
+            float hp = (float)hitpointsField.GetValue(hitpointModule);
+            float maxHp = getMaxHitpoints();
 
             // 0-1 structural damage
             float damageFrac = 1f - (hp / maxHp);

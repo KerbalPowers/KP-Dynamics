@@ -37,9 +37,6 @@
     <Reference Include="Assembly-CSharp-firstpass">
       <HintPath>..\..\..\Kerbal Space Program - RP\KSP_x64_Data\Managed\Assembly-CSharp-firstpass.dll</HintPath>
     </Reference>
-    <Reference Include="BDArmory">
-      <HintPath>..\..\..\Kerbal Space Program - RP\GameData\BDArmory\Plugins\BDArmory.dll</HintPath>
-    </Reference>
     <Reference Include="System" />
     <Reference Include="System.Core" />
     <Reference Include="System.Xml.Linq" />
