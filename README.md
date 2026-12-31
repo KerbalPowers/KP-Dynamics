@@ -3,10 +3,12 @@ A series of mods created for the game Kerbal Powers, by Spartwo and MiffedStarfi
 -------------------------------------------------------
 ### Kerbal Powers Naval
 
-![alt text](https://wiki.kerbalpowers.org/images/c/ca/KP_Naval_2.png)
-![alt text](https://wiki.kerbalpowers.org/images/1/19/KP_Naval.png)
+![alt text](https://wiki.kerbalpowers.org/images/4/46/KP_Naval_Propellers.png)
+![alt text](https://wiki.kerbalpowers.org/images/a/a7/KP_Naval_Ballast.png)
+![alt text](https://wiki.kerbalpowers.org/images/d/d6/KP_Naval_Intakes.png)
+![alt text](https://wiki.kerbalpowers.org/images/e/e8/KP_Electrics_Generators.png)
 
-Stockalike and physically accurate mod for creating watercraft and submarines with minimal complexity. Includes three different sizes of propellers, variable ballast tanks, and naval generators.
+Stockalike and physically accurate mod for creating watercraft and submarines with minimal complexity. Includes four different sizes of propellers, variable ballast tanks, and naval generators.
 
 -------------------------------------------------------
 ### Kerbal Powers Interstellar
