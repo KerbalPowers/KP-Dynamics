@@ -17,7 +17,7 @@ Stockalike and physically accurate mod for creating watercraft and submarines wi
 Stockalike large electrical generators.
 
 -------------------------------------------------------
-### Kerbal Powers Interstellar
+### Kerbal Powers Electrics
 
 ![alt text](https://wiki.kerbalpowers.org/images/f/f0/KP_Interstellar.png)
 
