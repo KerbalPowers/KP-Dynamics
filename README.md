@@ -6,9 +6,15 @@ A series of mods created for the game Kerbal Powers, by Spartwo and MiffedStarfi
 ![alt text](https://wiki.kerbalpowers.org/images/4/46/KP_Naval_Propellers.png)
 ![alt text](https://wiki.kerbalpowers.org/images/a/a7/KP_Naval_Ballast.png)
 ![alt text](https://wiki.kerbalpowers.org/images/d/d6/KP_Naval_Intakes.png)
+
+Stockalike and physically accurate mod for creating watercraft and submarines with minimal complexity. Includes four different sizes of propellers, maritime air intakes, and variable ballast tanks.
+
+-------------------------------------------------------
+### Kerbal Powers Interstellar
+
 ![alt text](https://wiki.kerbalpowers.org/images/e/e8/KP_Electrics_Generators.png)
 
-Stockalike and physically accurate mod for creating watercraft and submarines with minimal complexity. Includes four different sizes of propellers, variable ballast tanks, and naval generators.
+Stockalike large electrical generators.
 
 -------------------------------------------------------
 ### Kerbal Powers Interstellar
